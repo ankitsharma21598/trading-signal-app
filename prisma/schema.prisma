@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SignalDirection {
+  BUY
+  SELL
+}
+
+enum SignalStatus {
+  OPEN
+  TARGET_HIT
+  STOPLOSS_HIT
+  EXPIRED
+}
+
+model Signal {
+  id          String          @id @default(uuid())
+  symbol      String
+  direction   SignalDirection
+  entryPrice  Decimal         @map("entry_price") @db.Decimal(18, 8)
+  stopLoss    Decimal         @map("stop_loss") @db.Decimal(18, 8)
+  targetPrice Decimal         @map("target_price") @db.Decimal(18, 8)
+  entryTime   DateTime        @map("entry_time")
+  expiryTime  DateTime        @map("expiry_time")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  status      SignalStatus    @default(OPEN)
+  realizedRoi Decimal?        @map("realized_roi") @db.Decimal(10, 2)
+
+  @@map("signals")
+}
